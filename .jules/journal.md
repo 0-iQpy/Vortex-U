@@ -1,0 +1,3 @@
+## 2026-05-29 - [Redundant Wi-Fi API Calls in Injection Hot Loop]
+**Learning:** Calling `esp_wifi_set_promiscuous()` and `esp_wifi_set_channel()` inside the continuous attack hot loop creates severe RF/driver overhead. Because this tool bypasses the high-level OS network stack, the system will not silently change channels, rendering repeated configuration calls redundant once the initial setup is performed.
+**Action:** Always verify if hardware state or configuration changes are truly necessary inside performance-critical hot loops, especially when dealing with low-level RF driver APIs. Remove redundant state-setting calls that can be initialized once before entering the loop.

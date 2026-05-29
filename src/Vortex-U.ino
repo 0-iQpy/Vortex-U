@@ -39,8 +39,9 @@ void core0Attack(void * pvParameters) {
   uint16_t seq_num = 0;
   for(;;) {
     if(isAttacking) {
-      esp_wifi_set_promiscuous(true);
-      esp_wifi_set_channel(targetChannel, WIFI_SECOND_CHAN_NONE);
+      // Removed redundant `esp_wifi_set_promiscuous` and `esp_wifi_set_channel`
+      // from the hot loop. These are set before `isAttacking` becomes true and don't
+      // need to be repeatedly called, saving RF/driver overhead.
 
       // High-velocity burst sequence
       for(int i = 0; i < 256; i++) {
